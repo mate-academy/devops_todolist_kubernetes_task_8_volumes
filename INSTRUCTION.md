@@ -24,7 +24,7 @@ kubectl exec -n todoapp deploy/todoapp -- ls /app/configs
 kubectl exec -n todoapp deploy/todoapp -- cat /app/configs/PYTHONUNBUFFERED
 
 
-Every key from `app-config` should appear as a file in `/app/configs`, and the file content should match the value from `confgiMap.yml`. The mount is read-only, so this command must fail with a read-only file system error:
+Every key from `app-config` should appear as a file in `/app/configs`, and the file content should match the value from `configMap.yml`. The mount is read-only, so this command must fail with a read-only file system error:
 
 command:
 kubectl exec -n todoapp deploy/todoapp -- touch /app/configs/test
