@@ -51,22 +51,29 @@ Exec into a running pod:
 kubectl exec -it -n todoapp deployment/todoapp -- sh
 ```
 
-Check files in `/app/configs` and their order:
+Check all files in `/app/configs` and verify their order:
 ```bash
 ls /app/configs
 ```
 
-Expected output — files listed in this order:
+Expected output — all ConfigMap keys listed alphabetically:
 ```
 PYTHONUNBUFFERED
 ```
 
-Verify file content:
+Verify each file and its content:
 ```bash
 cat /app/configs/PYTHONUNBUFFERED
 ```
 
 Expected: `1`
+
+To verify the mount is read-only:
+```bash
+touch /app/configs/test
+```
+
+Expected: `touch: /app/configs/test: Read-only file system`
 
 ## Validate Secret is Mounted as a File
 
