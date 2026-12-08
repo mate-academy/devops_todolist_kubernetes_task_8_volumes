@@ -51,13 +51,22 @@ Exec into a running pod:
 kubectl exec -it -n todoapp deployment/todoapp -- sh
 ```
 
-Check files in `/app/configs`:
+Check files in `/app/configs` and their order:
 ```bash
 ls /app/configs
+```
+
+Expected output — files listed in this order:
+```
+PYTHONUNBUFFERED
+```
+
+Verify file content:
+```bash
 cat /app/configs/PYTHONUNBUFFERED
 ```
 
-Expected: file `PYTHONUNBUFFERED` exists with value `1`.
+Expected: `1`
 
 ## Validate Secret is Mounted as a File
 
