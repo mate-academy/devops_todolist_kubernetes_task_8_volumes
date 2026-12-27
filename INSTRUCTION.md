@@ -45,17 +45,20 @@ kubectl exec deployment/todoapp -n todoapp -- ls -d /app/data
 
 ## 3. Validate the ConfigMap files
 
-Each key is a file. The expected file is `PYTHONUNBUFFERED` with the value `1`:
+Show the keys of the ConfigMap:
 
 ```bash
-kubectl exec deployment/todoapp -n todoapp -- ls /app/configs
-kubectl exec deployment/todoapp -n todoapp -- cat /app/configs/PYTHONUNBUFFERED
+kubectl describe configmap app-config -n todoapp
 ```
 
-## 4. Validate the Secret file
-
-The expected file is `SECRET_KEY`:
+Print all mounted files in alphabetical order, with their values:
 
 ```bash
-kubectl exec deployment/todoapp -n todoapp -- ls /app/secrets
+kubectl exec deployment/todoapp -n todoapp -- sh -c 'for f in /app/configs/*; do echo "$(basename $f)=$(cat $f)"; done'
+```
+
+Each key of the ConfigMap must be a separate file with the same value. The ConfigMap has only one key, so the full expected output is:
+
+```
+PYTHONUNBUFFERED=1
 ```
