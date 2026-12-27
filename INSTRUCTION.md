@@ -45,20 +45,56 @@ kubectl exec deployment/todoapp -n todoapp -- ls -d /app/data
 
 ## 3. Validate the ConfigMap files
 
-Show the keys of the ConfigMap:
+The ConfigMap `app-config` has exactly one key, so the expected files in `/app/configs`, in order, are:
+
+1. `PYTHONUNBUFFERED`
+
+List the mounted files in order, one per line:
 
 ```bash
-kubectl describe configmap app-config -n todoapp
+kubectl exec deployment/todoapp -n todoapp -- ls -1 /app/configs
 ```
 
-Print all mounted files in alphabetical order, with their values:
+Expected output:
+
+```
+PYTHONUNBUFFERED
+```
+
+Check the content of the file:
 
 ```bash
-kubectl exec deployment/todoapp -n todoapp -- sh -c 'for f in /app/configs/*; do echo "$(basename $f)=$(cat $f)"; done'
+kubectl exec deployment/todoapp -n todoapp -- cat /app/configs/PYTHONUNBUFFERED
 ```
 
-Each key of the ConfigMap must be a separate file with the same value. The ConfigMap has only one key, so the full expected output is:
+Expected output:
 
 ```
-PYTHONUNBUFFERED=1
+1
+```
+
+## 4. Validate the Secret file
+
+The Secret `app-secret` has exactly one key, so the expected file in `/app/secrets` is `SECRET_KEY`:
+
+```bash
+kubectl exec deployment/todoapp -n todoapp -- ls -1 /app/secrets
+```
+
+Expected output:
+
+```
+SECRET_KEY
+```
+
+Check that the content of the file matches the value from the Secret, without printing it:
+
+```bash
+kubectl exec deployment/todoapp -n todoapp -- sh -c '[ "$(cat /app/secrets/SECRET_KEY)" = "$(printenv SECRET_KEY)" ] && echo "Secret content is correct" || echo "Secret content is wrong"'
+```
+
+Expected output:
+
+```
+Secret content is correct
 ```
