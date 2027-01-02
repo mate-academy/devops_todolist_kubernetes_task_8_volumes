@@ -35,7 +35,7 @@ done
 sed -i "s/name: todoapp$/name: $ns/" "$lab/.infrastructure/namespace.yml"
 kubectl apply -f "$lab/.infrastructure/namespace.yml"
 kubectl apply --dry-run=server --validate=strict -f "$lab/pv.yml" -f "$lab/pvc.yml" -f "$lab/.infrastructure" -o name
-bash "$lab/bootstrap.sh"
+( cd "$lab" && bash ./bootstrap.sh )
 ```
 
 ## Check binding and HTTP
@@ -53,7 +53,7 @@ Both volume objects should show `Bound`, class `standard`, `1Gi` and `RWX`. Chec
 
 ## Check projected files and mount permissions
 
-List the ConfigMap file names and values. Directory listings have no required key order. Each key maps to the file with the same name.
+List the ConfigMap file names and values. Kubernetes does not guarantee directory listing order. The check below compares the sorted file names with the sorted ConfigMap keys, then compares each file's contents with the value of the matching key.
 
 ```bash
 "${app[@]}" exec "$pod" -- sh -c 'for f in /app/configs/*; do printf "%s=" "${f##*/}"; cat "$f"; echo; done'
@@ -73,7 +73,8 @@ obj = json.load(sys.stdin)
 secret = obj["kind"] == "Secret"
 folder = Path("/app/secrets" if secret else "/app/configs")
 expected = obj["data"]
-assert {p.name for p in folder.iterdir() if not p.name.startswith("..")} == set(expected)
+names = sorted(p.name for p in folder.iterdir() if not p.name.startswith(".."))
+assert names == sorted(expected), names
 for key, value in sorted(expected.items()):
     assert (folder / key).read_bytes() == (base64.b64decode(value) if secret else value.encode()), key
     print("Verified", folder / key)'
