@@ -53,7 +53,7 @@ Both volume objects should show `Bound`, class `standard`, `1Gi` and `RWX`. Chec
 
 ## Check projected files and mount permissions
 
-List the ConfigMap file names and values. Kubernetes does not guarantee directory listing order. The check below compares the sorted file names with the sorted ConfigMap keys, then compares each file's contents with the value of the matching key.
+The ConfigMap contains only one key, so its expected sorted file list is `["PYTHONUNBUFFERED"]`. With one key, the order is trivial. Kubernetes does not guarantee directory listing order.
 
 ```bash
 "${app[@]}" exec "$pod" -- sh -c 'for f in /app/configs/*; do printf "%s=" "${f##*/}"; cat "$f"; echo; done'
@@ -75,6 +75,9 @@ folder = Path("/app/secrets" if secret else "/app/configs")
 expected = obj["data"]
 names = sorted(p.name for p in folder.iterdir() if not p.name.startswith(".."))
 assert names == sorted(expected), names
+if not secret:
+    assert names == ["PYTHONUNBUFFERED"], names
+    assert (folder / "PYTHONUNBUFFERED").read_bytes() == b"1"
 for key, value in sorted(expected.items()):
     assert (folder / key).read_bytes() == (base64.b64decode(value) if secret else value.encode()), key
     print("Verified", folder / key)'
