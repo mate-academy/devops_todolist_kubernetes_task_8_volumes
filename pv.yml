@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: todoapp-task8-data
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Delete
+  storageClassName: standard
+  claimRef:
+    namespace: todoapp
+    name: todoapp-data
+  hostPath:
+    path: /var/lib/mate-academy/todoapp-task8/data
+    type: DirectoryOrCreate
